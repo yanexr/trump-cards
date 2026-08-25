@@ -1,3 +1,5 @@
+
+
 <div align="center">
   <img src="./images/app-logo-rounded.png" alt="logo" width="150" height="auto" />
   <h1>Trump Cards</h1>
@@ -7,7 +9,7 @@
   </h4>
 </div>
 
-**Trump Cards** is a a _super-trump_ or _trump-quartet_ card game like _Top Trumps_, where players compare numerical values of various attributes (e.g., speed, power) on their cards. Players take turns selecting a category and comparing the chosen attribute. The player with the highest value wins the round and collects the opponents' cards. The player who has all the cards at the end of the game wins.
+**Trump Cards** is a _super-trump_ or _trump-quartet_ card game like _Top Trumps_, where players compare numerical values of various attributes (e.g., speed, power) on their cards. Players take turns selecting a category and comparing the chosen attribute. The player with the highest value wins the round and collects the opponents' cards. The player who has all the cards at the end of the game wins.
 
 ## Screenshots
 <div align="center">
@@ -62,5 +64,3 @@ There are 12 card decks: Cars, Airplanes and Rockets are located in [`client/ass
 To add a new card deck, create a new JSON file in the appropriate directory and add the card deck to the list of card decks in [`client/assets/carddecks/localCardDecks.json`](client/assets/carddecks/localCardDecks.json) or [`server/data/serverCardDecks.json`](server/data/serverCardDecks.json). Alternatively, a card deck can be created in the app using the card deck editor GUI or by importing a JSON file. 
 
 Image paths can be either URLs or local paths. Local images should be placed in [`client/assets/images/<YourCardDeckName>/`](client/assets/images) and the new directory should be added to the list of assets in [`client/pubspec.yaml`](client/pubspec.yaml).
-
-
