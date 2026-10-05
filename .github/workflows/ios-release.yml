@@ -1,0 +1,146 @@
+name: iOS release
+
+# Builds a signed IPA and uploads it to App Store Connect whenever the build
+# number in client/pubspec.yaml (the part after "+", e.g. 2.0.0+33) increases
+# on the default branch. Can also be started manually from the Actions tab.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - client/pubspec.yaml
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the signed build to App Store Connect
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: com.yedesign.cardGame
+  FLUTTER_VERSION: 3.47.5
+
+jobs:
+  check-version:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      version: ${{ steps.check.outputs.version }}
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare build number with previous commit
+        id: check
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          read_version() { grep -m1 '^version:' | awk '{print $2}'; }
+          current=$(read_version < client/pubspec.yaml)
+          version=${current%%+*}
+          build=${current##*+}
+          [[ "$current" == *+* && "$build" =~ ^[0-9]+$ ]] || { echo "pubspec version must look like 2.0.0+33, got '$current'"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git fetch --quiet --depth=1 origin "$BEFORE"
+          previous=$(git show "$BEFORE:client/pubspec.yaml" | read_version)
+          previous_build=${previous##*+}
+          echo "Previous: $previous, current: $current"
+          if [[ "$previous_build" =~ ^[0-9]+$ ]] && [ "$build" -gt "$previous_build" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Build number did not increase, skipping iOS release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  release:
+    needs: check-version
+    if: needs.check-version.outputs.release == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: client
+    env:
+      IOS_VERSION: ${{ needs.check-version.outputs.version }}
+      IOS_BUILD: ${{ needs.check-version.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Xcode
+        run: |
+          xcodebuild -version
+          major=$(xcodebuild -version | awk 'NR==1{split($2,v,"."); print v[1]}')
+          [ "$major" -ge 26 ] || { echo "Xcode 26+ is required for App Store uploads"; exit 1; }
+      - name: Install dependencies
+        run: |
+          python -m pip install codemagic-cli-tools==0.69.0
+          flutter config --enable-swift-package-manager
+          flutter pub get
+      - name: Create or fetch distribution signing credentials
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.IOS_CERTIFICATE_PRIVATE_KEY }}
+        run: |
+          for name in APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY; do
+            test -n "${!name}" || { echo "Missing GitHub secret: $name"; exit 1; }
+          done
+          keychain initialize --path "$RUNNER_TEMP/trump-cards.keychain-db"
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --strict-match-identifier --create
+          keychain add-certificates --path "$RUNNER_TEMP/trump-cards.keychain-db"
+          xcode-project use-profiles --project ios/Runner.xcodeproj \
+            --export-options-plist "$RUNNER_TEMP/export-options.plist" \
+            --custom-export-options '{"manageAppVersionAndBuildNumber":false}'
+      - name: Build signed IPA
+        run: |
+          flutter build ipa --release \
+            --build-name "$IOS_VERSION" --build-number "$IOS_BUILD" \
+            --export-options-plist "$RUNNER_TEMP/export-options.plist"
+      - name: Save IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: trump-cards-ios-${{ env.IOS_VERSION }}-${{ env.IOS_BUILD }}
+          path: client/build/ios/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload to App Store Connect
+        if: github.event_name == 'push' || inputs.upload
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: app-store-connect publish --path 'build/ios/ipa/*.ipa' --enable-package-validation
+      - name: Release summary
+        run: |
+          echo "Built Trump Cards $IOS_VERSION ($IOS_BUILD)." >> "$GITHUB_STEP_SUMMARY"
+          echo 'If upload was enabled, wait for Apple processing, test in TestFlight, then select the build for App Review in App Store Connect.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove temporary keychain
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/trump-cards.keychain-db" ]; then
+            security delete-keychain "$RUNNER_TEMP/trump-cards.keychain-db"
+          fi

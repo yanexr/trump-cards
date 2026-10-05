@@ -1,57 +1,82 @@
 name: trump_cards
 description: A super-trump card game.
-
-# Prevent accidental publishing to pub.dev.
-publish_to: 'none'
-
-version: 1.4.2+1
+publish_to: none
+version: 2.0.0+32
 
 environment:
-  sdk: '>=3.0.6 <4.0.0'
+  sdk: ^3.13.4
 
 dependencies:
-  easy_localization: ^3.0.3
+  cached_network_image: ^4.0.4
+  cupertino_icons: ^2.0.0
+  easy_localization: ^3.0.8
+  file_picker: ^13.1.0
   flutter:
     sdk: flutter
-  http: ^1.1.0
-  indexed: ^0.0.8
-  intl: any
-  pie_chart: ^5.3.2
-  shared_preferences: ^2.2.0
-  url_launcher: ^6.1.12
-  web_socket_channel: ^2.4.0
-  file_saver: ^0.2.14
-  file_picker: ^8.1.6
-  google_fonts: ^6.2.1
-  auto_size_text: ^3.0.0
-  image: ^4.8.0
-  path: ^1.9.0
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.6.0
+  image: ^4.10.1
+  image_picker: ^1.2.3
+  intl: ^0.20.3
+  package_info_plus: ^10.2.1
+  path_provider: ^2.1.6
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  web_socket_channel: ^3.0.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
-  flutter_lints: ^2.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
-
-  # Enable generation of localized Strings from arb files.
-  generate: false
-
   assets:
     - assets/translations/
+    - assets/fonts/LICENSES.txt
     - assets/images/
-    - assets/images/Cars/
-    - assets/images/Airplanes/
-    - assets/images/Rockets/
-    - assets/images/animals/
-    - assets/images/planetarySystems/
-    - assets/images/dinosaurs/
-    - assets/images/skyscrapers/
-    - assets/images/tanks/
-    - assets/images/extremeSports/
-    - assets/images/megaCities/
-    - assets/images/worldFootballStars/
-    - assets/images/worldTennisStars/
-    - assets/carddecks/
+    - assets/decks/
+    - assets/decks/cars/
+    - assets/decks/airplanes/
+    - assets/decks/rockets/
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-500.ttf
+          weight: 500
+        - asset: assets/fonts/Nunito-600.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-700.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-800.ttf
+          weight: 800
+        - asset: assets/fonts/Nunito-900.ttf
+          weight: 900
+    - family: RobotoMono
+      fonts:
+        - asset: assets/fonts/RobotoMono-400.ttf
+        - asset: assets/fonts/RobotoMono-700.ttf
+          weight: 700
+    - family: Audiowide
+      fonts:
+        - asset: assets/fonts/Audiowide-Regular.ttf
+    - family: Bangers
+      fonts:
+        - asset: assets/fonts/Bangers-Regular.ttf
+    - family: BebasNeue
+      fonts:
+        - asset: assets/fonts/BebasNeue-Regular.ttf
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/Cinzel.ttf
+    - family: HomemadeApple
+      fonts:
+        - asset: assets/fonts/HomemadeApple-Regular.ttf
+    - family: Meddon
+      fonts:
+        - asset: assets/fonts/Meddon.ttf
+    - family: BlackOpsOne
+      fonts:
+        - asset: assets/fonts/BlackOpsOne-Regular.ttf

@@ -3,54 +3,54 @@
     "name": "Animals",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/animals.json",
     "numberOfCards": "68",
-    "thumbnailPath": "animals/animals_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/animals/thumbnail.webp"
   },
   {
     "name": "Planetary Systems",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/planetarySystems.json",
     "numberOfCards": "55",
-    "thumbnailPath": "planetarySystems/planetarySystems_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/planetarySystems/thumbnail.webp"
   },
   {
     "name": "Dinosaurs",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/dinosaurs.json",
     "numberOfCards": "40",
-    "thumbnailPath": "dinosaurs/dinosaurs_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/dinosaurs/thumbnail.webp"
   },
   {
     "name": "Skyscrapers",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/skyscrapers.json",
     "numberOfCards": "50",
-    "thumbnailPath": "skyscrapers/skyscrapers_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/skyscrapers/thumbnail.webp"
   },
   {
     "name": "Tanks",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/tanks.json",
     "numberOfCards": "50",
-    "thumbnailPath": "tanks/tanks_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/tanks/thumbnail.webp"
   },
   {
     "name": "World Football Stars",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/worldFootballStars.json",
     "numberOfCards": "30",
-    "thumbnailPath": "worldFootballStars/worldFootballStars_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/worldFootballStars/thumbnail.webp"
   },
   {
     "name": "World Tennis Stars",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/worldTennisStars.json",
     "numberOfCards": "30",
-    "thumbnailPath": "worldTennisStars/worldTennisStars_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/worldTennisStars/thumbnail.webp"
   },
   {
     "name": "Extreme Sports",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/extremeSports.json",
     "numberOfCards": "30",
-    "thumbnailPath": "extremeSports/extremeSports_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/extremeSports/thumbnail.webp"
   },
   {
     "name": "Mega Cities",
     "path": "https://raw.githubusercontent.com/yanexr/trump-cards/refs/heads/main/server/data/megaCities.json",
     "numberOfCards": "60",
-    "thumbnailPath": "megaCities/megaCities_thumbnail.webp"
+    "thumbnailPath": "https://raw.githubusercontent.com/yanexr/trump-cards/main/server/data/images/megaCities/thumbnail.webp"
   }
 ]

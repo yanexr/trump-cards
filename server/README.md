@@ -1,142 +1,50 @@
 # Trump Cards – Server
 
-This document describes the (optional) server for the *Trump Cards* game.
+The server for online games is a small relay. It does not know the rules of the game: it creates rooms, hands out game codes and sends every event of a game to all players of the room in the same order. Because every client applies the same events to the same rules, all players see the same game.
 
-## Run the Code
-First, make sure you have Python 3 and the `websockets>=14.1` library installed.
-To start the server, run the following command in the `server` directory:
+## Run
+
 ```bash
-python server.py
+pip install "websockets>=15,<16"
+python server.py            # listens on 0.0.0.0:$PORT (default 8000)
+python -m unittest          # run the tests
 ```
-By default, the server will run on `localhost` at port `8000`. In the client, you can change the server address in [`client/lib/game/network.dart`](https://github.com/yanexr/trump-cards/blob/main/client/lib/game/network.dart), e.g., `ws://localhost:8000`.
 
+The client connects to `wss://…` by default. To use another server, build the client with `--dart-define=WS_URL=ws://localhost:8000`.
 
+With Docker (for example Google Cloud Run, which sets `PORT`):
 
-## Network Protocol
-Each message is a JSON object (UTF-8 encoded) with a `type` field indicating the message type. Below are the message types, their structures, and brief explanations.
-
-### 1. Create Game
-**Direction**: Client → Server  
-```json
-{  
-  "type": "createGame",  
-  "username": "<string>"  
-}
+```bash
+docker build -t trump-cards-server .
+docker run -p 8080:8080 trump-cards-server
 ```
-**Purpose**: Request server to create a new game.  
 
----
+`GET /healthz` answers `200 OK`. Raise the request timeout of the hosting service (Cloud Run: up to 60 minutes), because a game is one long WebSocket connection. Clients reconnect and catch up when the connection drops.
 
-### 2. Create Game Success
-**Direction**: Server → Client  
-```json
-{  
-  "type": "createGameSuccess",  
-  "gameCode": "<string>"  
-}
-```
-**Purpose**: Confirms the game was created, providing the unique `gameCode`.
+## Protocol
 
----
+JSON text messages with a `type` field. Rooms hold 2–4 players.
 
-### 3. Join Game
-**Direction**: Client → Server  
-```json
-{  
-  "type": "joinGame",  
-  "gameCode": "<string>",  
-  "username": "<string>"  
-}
-```
-**Purpose**: Join an existing game with a valid `gameCode`.  
+| Client → Server | Fields | Purpose |
+| --- | --- | --- |
+| `create` | `name`, `info` (any object, shown in the lobby) | Create a room, become host |
+| `join` | `name`, `code` | Join a room that has not started |
+| `quick` | `name`, `deck` | Find a random opponent that wants the same deck |
+| `start` | `players` (number of players), `data` (any object) | Host starts the game |
+| `event` | `data` (any object) | Game event, sent to everybody including the sender |
+| `rejoin` | `code`, `token`, `since` | Reconnect and receive the events after sequence number `since` |
+| `leave` | | Leave immediately |
+| `ping` | | Answered with `pong` |
 
----
+| Server → Client | Fields | Purpose |
+| --- | --- | --- |
+| `joined` | `code`, `you`, `host`, `players`, `token`, `info`, `started` | You are in a room |
+| `players` | `you`, `host`, `players` | The lobby changed |
+| `waiting` | | Waiting for a quick match opponent |
+| `started` | `seq`, `players`, `data` | The game starts (sequence number 0) |
+| `event` | `seq`, `from`, `data` | Game event of the player at seat `from` |
+| `left` | `seq`, `index` | A player left the game for good |
+| `presence` | `index`, `online` | A player lost or regained the connection |
+| `error` | `reason` | Request refused |
 
-### 4. Join Game Success
-**Direction**: Server → Client  
-```json
-{  
-  "type": "joinGameSuccess",  
-  "usernames": [ "<string>", ... ]  
-}
-```
-**Purpose**: Informs a client that joining was successful, listing all current players.
-
----
-
-### 5. New User Joined
-**Direction**: Server → Broadcast  
-```json
-{  
-  "type": "newUserJoined",  
-  "username": "<string>"  
-}
-```
-**Purpose**: Notifies all players that a new user has joined the game.
-
----
-
-### 6. Start Game
-**Direction**: Client → Server  
-```json
-{  
-  "type": "startGame",  
-  "cardIds": [ [ <int>, <int>, ... ], ... ],  
-  "cardDeckJson": "<string>"  
-}
-```
-**Purpose**: Sent by the game creator to start the game. The message includes a list of card IDs per player and the card deck as JSON string.
-
----
-
-### 7. Start Game Success
-**Direction**: Server → Client (to all players)
-```json
-{  
-  "type": "startGameSuccess",  
-  "cardIds": [ <int>, <int>, ... ],  
-  "cardDeckJson": "<string>"  
-}
-```
-**Purpose**: Confirms the game has started, providing the players specific card ID list and the card deck to each player.
-
----
-
-### 8. Send Card
-**Direction**: Client → Server  
-```json
-{  
-  "type": "sendCard",  
-  "cardId": <int>,  
-  "fromUsername": "<string>",  
-  "toUsername": "<string>"  
-}
-```
-**Purpose**: Sends or passes a card from one player to another.
-
----
-
-### 9. Send Card Success
-**Direction**: Server → Broadcast  
-```json
-{  
-  "type": "sendCardSuccess",  
-  "cardId": <int>,  
-  "fromUsername": "<string>",  
-  "toUsername": "<string>"  
-}
-```
-**Purpose**: Notifies all players that a card was successfully sent.
-
----
-
-### 10. Error
-**Direction**: Server → Client  
-```json
-{  
-  "type": "error",  
-  "failureReason": "<string>"  
-}
-```
-**Purpose**: Informs a client of an error (e.g., invalid request).
-
+`started`, `event` and `left` carry a sequence number and are kept for the lifetime of the room. A player who reconnects within 90 seconds with its `token` gets the ones it missed.

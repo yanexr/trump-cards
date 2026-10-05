@@ -28,6 +28,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 client/build/
+client/test/shots/
+__pycache__/
 
 # Symbolication related
 app.*.symbols
